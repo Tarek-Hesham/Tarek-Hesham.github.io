@@ -4,9 +4,9 @@ import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { isTouch, prefersReducedMotion, scrollState } from '../lib/scroll'
 
-// The hero photo rebuilt as a field of particles. Brightness pushes each
-// particle forward (real depth), the cursor bends it like a lens, and on
-// scroll the portrait dissolves into the star field.
+// The hero photo rebuilt as an ink halftone: darker areas get bigger dots, a
+// soft circle frames the face, brightness pushes each dot forward (real
+// depth), the cursor bends it like a lens, and on scroll it dissolves.
 
 const vertex = /* glsl */ `
   uniform sampler2D uTex;
@@ -60,8 +60,9 @@ const vertex = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
 
-    float visible = smoothstep(0.06, 0.2, lum);
-    float size = uSize * (0.3 + lum * 1.05) * (1.0 + force * 1.4 + scan * 0.8);
+    float edge = length(aUv - 0.5);
+    float visible = 1.0 - smoothstep(0.36, 0.5, edge);
+    float size = uSize * (0.12 + (1.0 - lum) * 0.95) * (1.0 + force * 1.4 + scan * 0.8);
     gl_PointSize = size * visible * uPixelRatio * uViewScale * (6.0 / -mv.z);
     vAlpha = visible * (1.0 - spread * 0.75);
   }
@@ -78,9 +79,9 @@ const fragment = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float a = smoothstep(0.5, 0.1, d);
-    vec3 col = mix(vec3(0.42), vec3(1.0, 0.98, 0.95), vLum);
+    vec3 col = mix(vec3(0.07, 0.066, 0.063), vec3(0.32, 0.3, 0.28), vLum);
     col = mix(col, uAccent, clamp(vForce * 1.1 + vScan * 0.7, 0.0, 1.0));
-    gl_FragColor = vec4(col, a * vAlpha);
+    gl_FragColor = vec4(col, a * vAlpha * 0.92);
   }
 `
 

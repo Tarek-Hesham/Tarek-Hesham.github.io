@@ -1,4 +1,43 @@
 {
+ "veyrora": {
+  "cover": {
+   "w": 1616,
+   "h": 1264
+  },
+  "slides": [
+   {
+    "src": "/projects/veyrora/slides/01.webp",
+    "w": 1600,
+    "h": 1200
+   },
+   {
+    "src": "/projects/veyrora/slides/02.webp",
+    "w": 1600,
+    "h": 1192
+   },
+   {
+    "src": "/projects/veyrora/slides/03.webp",
+    "w": 1600,
+    "h": 1508
+   },
+   {
+    "src": "/projects/veyrora/reel.mp4",
+    "w": 1600,
+    "h": 900,
+    "video": true
+   },
+   {
+    "src": "/projects/veyrora/slides/04.webp",
+    "w": 1600,
+    "h": 1150
+   },
+   {
+    "src": "/projects/veyrora/slides/05.webp",
+    "w": 1600,
+    "h": 900
+   }
+  ]
+ },
  "bubblz": {
   "cover": {
    "w": 2000,
@@ -1231,6 +1270,109 @@
     "src": "/projects/kalo/slides/30.webp",
     "w": 1600,
     "h": 1029
+   }
+  ]
+ },
+ "rayeq": {
+  "cover": {
+   "w": 1616,
+   "h": 1264
+  },
+  "slides": [
+   {
+    "src": "/projects/rayeq/slides/01.webp",
+    "w": 1600,
+    "h": 1826
+   },
+   {
+    "src": "/projects/rayeq/slides/02.webp",
+    "w": 1600,
+    "h": 1350
+   },
+   {
+    "src": "/projects/rayeq/slides/03.webp",
+    "w": 1600,
+    "h": 1094
+   },
+   {
+    "src": "/projects/rayeq/motion/02-logo-ink.mp4",
+    "w": 1000,
+    "h": 562,
+    "video": true
+   },
+   {
+    "src": "/projects/rayeq/slides/04.webp",
+    "w": 1600,
+    "h": 1872
+   },
+   {
+    "src": "/projects/rayeq/motion/03-the-day.mp4",
+    "w": 900,
+    "h": 506,
+    "video": true
+   },
+   {
+    "src": "/projects/rayeq/slides/05.webp",
+    "w": 1600,
+    "h": 1310
+   },
+   {
+    "src": "/projects/rayeq/motion/01-loading.mp4",
+    "w": 1000,
+    "h": 562,
+    "video": true
+   },
+   {
+    "src": "/projects/rayeq/slides/06.webp",
+    "w": 1600,
+    "h": 2076
+   },
+   {
+    "src": "/projects/rayeq/motion/04-menu-stage.mp4",
+    "w": 1000,
+    "h": 562,
+    "video": true
+   },
+   {
+    "src": "/projects/rayeq/slides/07.webp",
+    "w": 1600,
+    "h": 1662
+   },
+   {
+    "src": "/projects/rayeq/slides/08.webp",
+    "w": 1600,
+    "h": 1346
+   },
+   {
+    "src": "/projects/rayeq/slides/09.webp",
+    "w": 1600,
+    "h": 2490
+   },
+   {
+    "src": "/projects/rayeq/slides/10.webp",
+    "w": 1600,
+    "h": 1094
+   },
+   {
+    "src": "/projects/rayeq/slides/11.webp",
+    "w": 1600,
+    "h": 1094
+   },
+   {
+    "src": "/projects/rayeq/slides/12.webp",
+    "w": 1600,
+    "h": 2162
+   },
+   {
+    "src": "/projects/rayeq/motion/05-everything.mp4",
+    "w": 800,
+    "h": 450,
+    "video": true
+   },
+   {
+    "src": "/projects/rayeq/slides/13.webp",
+    "w": 1600,
+    "h": 1140
    }
   ]
  }

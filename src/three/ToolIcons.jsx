@@ -6,7 +6,14 @@ import { prefersReducedMotion, scrollState } from '../lib/scroll'
 
 // Floating 3D design-tool icons spread down the page.
 
-const EXTRUDE = { depth: 0.32, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.045, bevelSegments: 5, curveSegments: 40 }
+const EXTRUDE = {
+  depth: 0.32,
+  bevelEnabled: true,
+  bevelThickness: 0.06,
+  bevelSize: 0.045,
+  bevelSegments: 5,
+  curveSegments: 40,
+}
 
 function extrude(shapes, opts = EXTRUDE) {
   const g = new THREE.ExtrudeGeometry(shapes, opts)
@@ -16,7 +23,14 @@ function extrude(shapes, opts = EXTRUDE) {
 
 function Glossy({ color, metal = 0.1, rough = 0.22 }) {
   return (
-    <meshPhysicalMaterial color={color} metalness={metal} roughness={rough} clearcoat={1} clearcoatRoughness={0.15} envMapIntensity={1.3} />
+    <meshPhysicalMaterial
+      color={color}
+      metalness={metal}
+      roughness={rough}
+      clearcoat={1}
+      clearcoatRoughness={0.15}
+      envMapIntensity={1.3}
+    />
   )
 }
 
@@ -150,7 +164,7 @@ function useLabelTexture(text, color) {
     ctx.roundRect(22, 22, 212, 212, 30)
     ctx.stroke()
     ctx.fillStyle = color
-    ctx.font = '700 112px "Bricolage Grotesque", Arial, sans-serif'
+    ctx.font = '700 112px "Inter Tight", Arial, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(text, 128, 136)
@@ -184,11 +198,28 @@ function FramerIcon() {
       arr.forEach(([x, y], i) => (i ? s.lineTo(x / 8, -y / 8) : s.moveTo(x / 8, -y / 8)))
       return s
     }
-    return extrude([
-      pts([[0, 0], [16, 0], [16, 8], [8, 8]]),
-      pts([[0, 8], [8, 8], [16, 16], [0, 16]]),
-      pts([[0, 16], [8, 16], [8, 24]]),
-    ], { ...EXTRUDE, depth: 0.26, bevelSize: 0.03 })
+    return extrude(
+      [
+        pts([
+          [0, 0],
+          [16, 0],
+          [16, 8],
+          [8, 8],
+        ]),
+        pts([
+          [0, 8],
+          [8, 8],
+          [16, 16],
+          [0, 16],
+        ]),
+        pts([
+          [0, 16],
+          [8, 16],
+          [8, 24],
+        ]),
+      ],
+      { ...EXTRUDE, depth: 0.26, bevelSize: 0.03 },
+    )
   }, [])
   return (
     <mesh geometry={geo} scale={0.42}>
@@ -219,12 +250,18 @@ function BezierIcon() {
       <mesh geometry={h2}>
         <meshBasicMaterial color="#ff5a1f" />
       </mesh>
-      {[[-1, -0.45], [1, 0.45]].map(([x, y], i) => (
+      {[
+        [-1, -0.45],
+        [1, 0.45],
+      ].map(([x, y], i) => (
         <RoundedBox key={i} args={[0.2, 0.2, 0.2]} radius={0.03} position={[x, y, 0]}>
           <meshStandardMaterial color="#ffffff" metalness={1} roughness={0.1} />
         </RoundedBox>
       ))}
-      {[[-0.35, 0.95], [0.35, -0.95]].map(([x, y], i) => (
+      {[
+        [-0.35, 0.95],
+        [0.35, -0.95],
+      ].map(([x, y], i) => (
         <mesh key={i} position={[x, y, 0]}>
           <sphereGeometry args={[0.09, 24, 24]} />
           <Glossy color="#ff5a1f" />
@@ -250,7 +287,99 @@ function SwatchesIcon() {
   )
 }
 
-const ICONS = {
+// ── Claude spark: rounded rays of uneven length round a small core ──
+function ClaudeIcon() {
+  const geo = useMemo(() => {
+    const lengths = [1, 0.82, 0.95, 0.78, 1, 0.86, 0.97, 0.8, 1, 0.84, 0.93, 0.79]
+    const n = lengths.length
+    const s = new THREE.Shape()
+    const half = Math.PI / n
+    lengths.forEach((r, k) => {
+      const a = (k / n) * Math.PI * 2 + 0.2
+      const pts = [
+        [a - half * 0.92, 0.2],
+        [a - 0.075, r],
+        [a + 0.075, r],
+        [a + half * 0.92, 0.2],
+      ]
+      pts.forEach(([t, rad], j) => {
+        const x = Math.cos(t) * rad
+        const y = Math.sin(t) * rad
+        if (k === 0 && j === 0) s.moveTo(x, y)
+        else s.lineTo(x, y)
+      })
+    })
+    s.closePath()
+    return extrude(s, { ...EXTRUDE, depth: 0.22, bevelSize: 0.035, bevelThickness: 0.05 })
+  }, [])
+  return (
+    <mesh geometry={geo} scale={0.9}>
+      <Glossy color="#d97757" />
+    </mesh>
+  )
+}
+
+// ── Blender logo: orange ring with prongs, white eye, blue pupil ──
+function BlenderIcon() {
+  const { ring, prongs, eye, pupil } = useMemo(() => {
+    const ringShape = new THREE.Shape()
+    ringShape.absarc(0, 0, 1, 0, Math.PI * 2, false)
+    const hole = new THREE.Path()
+    hole.absarc(0, 0, 0.7, 0, Math.PI * 2, true)
+    ringShape.holes.push(hole)
+    const prong = (len, width, angle, y) => {
+      const s = new THREE.Shape()
+      s.moveTo(0, -width / 2)
+      s.lineTo(-len, -width * 0.32)
+      s.absarc(-len, 0, width * 0.32, -Math.PI / 2, Math.PI / 2, true)
+      s.lineTo(0, width / 2)
+      s.lineTo(0, -width / 2)
+      const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth: 0.3, bevelSize: 0.03 })
+      g.rotateZ(angle)
+      g.translate(-0.55, y, -0.15)
+      return g
+    }
+    const disc = (r, depth) => {
+      const s = new THREE.Shape()
+      s.absarc(0, 0, r, 0, Math.PI * 2, false)
+      return new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth, bevelSize: 0.02, bevelThickness: 0.03 })
+    }
+    const ringG = new THREE.ExtrudeGeometry(ringShape, { ...EXTRUDE, depth: 0.3, bevelSize: 0.03 })
+    ringG.translate(0, 0, -0.15)
+    const eyeG = disc(0.7, 0.2)
+    eyeG.translate(0, 0, -0.1)
+    const pupilG = disc(0.4, 0.26)
+    pupilG.translate(0.06, -0.04, -0.06)
+    return {
+      ring: ringG,
+      prongs: [prong(1.15, 0.38, -0.45, 0.75), prong(0.85, 0.32, -0.12, 0.2), prong(0.7, 0.3, 0.32, -0.35)],
+      eye: eyeG,
+      pupil: pupilG,
+    }
+  }, [])
+  return (
+    <group scale={0.62} position={[0.25, 0, 0]}>
+      <mesh geometry={ring}>
+        <Glossy color="#ea7600" />
+      </mesh>
+      {prongs.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <Glossy color="#ea7600" />
+        </mesh>
+      ))}
+      <mesh geometry={eye}>
+        <Glossy color="#ffffff" rough={0.2} />
+      </mesh>
+      <mesh geometry={pupil}>
+        <Glossy color="#265787" />
+      </mesh>
+    </group>
+  )
+}
+
+export const ICONS = {
+  blender: BlenderIcon,
+  claude: ClaudeIcon,
   figma: FigmaIcon,
   pen: PenIcon,
   cursor: CursorIcon,
@@ -301,7 +430,12 @@ export default function ToolIcons({ mobile }) {
         3,
         dt,
       )
-      m.rotation.x = THREE.MathUtils.damp(m.rotation.x, base[0] + Math.cos(t * 0.4 + i) * 0.15 * sway - state.pointer.y * 0.3, 3, dt)
+      m.rotation.x = THREE.MathUtils.damp(
+        m.rotation.x,
+        base[0] + Math.cos(t * 0.4 + i) * 0.15 * sway - state.pointer.y * 0.3,
+        3,
+        dt,
+      )
       m.rotation.z = THREE.MathUtils.damp(m.rotation.z, base[2] + vel * 0.012, 4, dt)
     })
   })

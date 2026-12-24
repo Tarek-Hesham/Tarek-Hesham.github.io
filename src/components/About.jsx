@@ -1,11 +1,21 @@
 import { useRef } from 'react'
 import { gsap } from 'gsap'
+import { Draggable } from 'gsap/Draggable'
 import { useGSAP } from '@gsap/react'
 import { useContent } from '../data/content'
+import { isTouch, prefersReducedMotion } from '../lib/scroll'
 import { SectionLabel } from './ui'
 
+gsap.registerPlugin(Draggable)
+
+const BADGE = {
+  en: { kicker: 'Designer ID', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'Drag me' },
+  ar: { kicker: 'هوية مصمم', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'اسحبني' },
+}
+
 export default function About() {
-  const { about, profile, stats, ui } = useContent()
+  const { about, profile, stats, ui, lang } = useContent()
+  const badge = BADGE[lang] ?? BADGE.en
   const root = useRef(null)
 
   useGSAP(
@@ -30,17 +40,58 @@ export default function About() {
         )
       })
 
-      // Portrait: clip reveal.
-      gsap.fromTo(
-        '.about-portrait',
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.6,
-          ease: 'expo.inOut',
-          scrollTrigger: { trigger: '.about-portrait', start: 'top 80%' },
-        },
-      )
+      const cleanups = []
+      // The ID card drops in on its lanyard and swings to rest. It tilts toward
+      // the cursor and can be grabbed and swung; it always swings back.
+      const hang = root.current.querySelector('.about-badge-hang')
+      const card = root.current.querySelector('.about-badge')
+      if (hang && card && !prefersReducedMotion) {
+        gsap.fromTo(
+          hang,
+          { yPercent: -70, rotation: -28 },
+          {
+            yPercent: 0,
+            rotation: 0,
+            duration: 2.4,
+            ease: 'elastic.out(1, 0.32)',
+            scrollTrigger: { trigger: hang, start: 'top 85%' },
+          },
+        )
+        const [drag] = Draggable.create(hang, {
+          type: 'rotation',
+          bounds: { minRotation: -45, maxRotation: 45 },
+          trigger: card,
+          onPress: () => card.classList.add('is-held'),
+          onRelease() {
+            card.classList.remove('is-held')
+            gsap.to(hang, { rotation: 0, duration: 2.2, ease: 'elastic.out(1.1, 0.22)' })
+          },
+        })
+        if (!isTouch) {
+          const tiltX = gsap.quickTo(card, 'rotationX', { duration: 0.8, ease: 'power3.out' })
+          const tiltY = gsap.quickTo(card, 'rotationY', { duration: 0.8, ease: 'power3.out' })
+          const onMove = (e) => {
+            const r = card.getBoundingClientRect()
+            const x = (e.clientX - r.left) / r.width - 0.5
+            const y = (e.clientY - r.top) / r.height - 0.5
+            tiltY(x * 22)
+            tiltX(y * -18)
+            card.style.setProperty('--gx', `${(x + 0.5) * 100}%`)
+            card.style.setProperty('--gy', `${(y + 0.5) * 100}%`)
+          }
+          const onLeave = () => {
+            tiltX(0)
+            tiltY(0)
+          }
+          card.addEventListener('pointermove', onMove)
+          card.addEventListener('pointerleave', onLeave)
+          cleanups.push(() => {
+            card.removeEventListener('pointermove', onMove)
+            card.removeEventListener('pointerleave', onLeave)
+          })
+        }
+        cleanups.push(() => drag.kill())
+      }
 
       // Count-up stats.
       gsap.utils.toArray('.stat-value').forEach((el) => {
@@ -54,6 +105,7 @@ export default function About() {
           onUpdate: () => (el.textContent = Math.round(obj.v)),
         })
       })
+      return () => cleanups.forEach((off) => off())
     },
     { scope: root },
   )
@@ -73,38 +125,48 @@ export default function About() {
         </h2>
 
         <div className="about-grid">
-          <figure className="about-portrait">
-            <div className="about-portrait-inner">
-              {profile.portrait ? (
-                <>
-                  <img
-                    className="about-portrait-art"
-                    src={profile.portrait}
-                    alt={`${profile.firstName} ${profile.lastName}`}
-                    loading="lazy"
-                  />
-                  <img className="about-portrait-photo" src={profile.portrait} alt="" aria-hidden="true" loading="lazy" />
-                </>
-              ) : (
-                <div className="about-portrait-placeholder" aria-hidden="true">
-                  <span>{initials}</span>
+          <div className="about-badge-col">
+            <div className="about-badge-hang">
+              <span className="about-badge-strap" aria-hidden="true" />
+              <figure className="about-badge">
+                <span className="about-badge-slot" aria-hidden="true" />
+                <div className="about-badge-photo">
+                  {profile.portrait ? (
+                    <img
+                      src={profile.portrait}
+                      alt={`${profile.firstName} ${profile.lastName}`}
+                      loading="lazy"
+                      draggable="false"
+                    />
+                  ) : (
+                    <span>{initials}</span>
+                  )}
                 </div>
-              )}
+                <figcaption className="about-badge-body">
+                  <span className="mono about-badge-kicker">{badge.kicker}</span>
+                  <span className="about-badge-name">
+                    {profile.firstName} {profile.lastName}
+                  </span>
+                  <span className="mono about-badge-role">{profile.role}</span>
+                  <span className="about-badge-tools">
+                    {badge.tools.map((t) => (
+                      <span key={t} className="mono">
+                        {t}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="mono about-badge-foot">
+                    <span>{profile.location}</span>
+                    <span className="about-badge-code" aria-hidden="true" />
+                  </span>
+                </figcaption>
+                <span className="about-badge-glare" aria-hidden="true" />
+              </figure>
             </div>
-            <figcaption className="mono">({profile.firstName} — {profile.location})</figcaption>
-            {/* Poster look: the photo flattened into four tones of the site palette. */}
-            <svg className="about-portrait-filter" aria-hidden="true">
-              <filter id="portrait-poster" colorInterpolationFilters="sRGB">
-                <feColorMatrix type="saturate" values="0" />
-                {/* Six equal brightness bands: black, brown, accent ×2, cream ×2. */}
-                <feComponentTransfer>
-                  <feFuncR type="discrete" tableValues="0.039 0.29 1 1 0.945 0.945" />
-                  <feFuncG type="discrete" tableValues="0.039 0.141 0.353 0.353 0.929 0.929" />
-                  <feFuncB type="discrete" tableValues="0.039 0.078 0.122 0.122 0.902 0.902" />
-                </feComponentTransfer>
-              </filter>
-            </svg>
-          </figure>
+            <span className="mono about-badge-hint" aria-hidden="true">
+              ↔ {badge.hint}
+            </span>
+          </div>
 
           <div className="about-copy">
             {about.paragraphs.map((p, i) => (

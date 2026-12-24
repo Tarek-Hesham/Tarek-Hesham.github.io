@@ -13,7 +13,10 @@ export default {
 
   ui: {
     skip: 'Skip to content',
+    langSwitch: 'عربي',
+    langSwitchAria: 'اقرأ الموقع بالعربية',
     loading: 'Loading',
+    theme: { label: 'Dark mode (pull the lamp cord)', cursor: 'Pull' },
     nav: {
       home: 'home',
       work: 'Work',
@@ -39,7 +42,7 @@ export default {
       title1: 'Selected',
       title2: 'Works',
       intro:
-        'Nine in-depth case studies across food, fintech, travel, real estate and e-learning. Open a project for the full story.',
+        'Ten in-depth case studies across food, coffee, fintech, travel, real estate and e-learning. Open a project for the full story.',
       count: 'case studies ↓',
       more: 'More projects',
       viewCase: 'View case study',
@@ -124,9 +127,32 @@ export default {
     'Figma',
     'Framer',
     'Maze',
+    'Blender',
   ],
 
   featured: [
+    {
+      id: 'veyrora',
+      title: 'Veyrora',
+      category: 'Brand Identity · Website',
+      year: '2026',
+      tagline: 'A dental clinic that makes you want to smile.',
+      overview:
+        'Veyrora is a concept dental clinic, and its website is built to calm a nervous patient before the first visit. A warm, laughing face replaces the cold blue-and-white clinic cliché, the services open as clear panels, a 3D implant comes apart on scroll to show how the treatment works, and a booking planner walks the patient through choosing a visit. A night mode keeps the same calm after dark. Concept project; the photography is AI-generated.',
+      facts: [
+        { label: 'Role', value: 'Brand & Web Designer' },
+        { label: 'Scope', value: 'Naming · Identity · Website' },
+        { label: 'Platform', value: 'Responsive web — desktop & mobile' },
+        { label: 'Tools', value: 'Figma · Three.js · GSAP' },
+      ],
+      stats: ['Arabic-first', 'Day & night modes', '3D implant'],
+      highlights: [
+        { title: 'A clinic that smiles first', text: 'Soft mint and lime replace the cold clinic blue, and the hero leads with a real laugh instead of a dental chair.' },
+        { title: 'The implant, explained', text: 'A 3D implant splits into crown, abutment and screw as you scroll, so the treatment is understood before it is booked.' },
+        { title: 'Day and night', text: 'A night mode re-lights every photo and section, keeping the same calm after hours.' },
+        { title: 'Booking without pressure', text: 'A step-by-step planner lets the patient pick a treatment and a time, with a clear summary before anything is sent.' },
+      ],
+    },
     {
       id: 'kalo',
       title: 'Kalo',
@@ -147,6 +173,28 @@ export default {
         { title: 'Custom Kufi wordmark', text: 'A geometric Kufi wordmark drawn from scratch, with the leaf-flame living inside the Kaf.' },
         { title: 'Measured to the gram', text: 'Every meal card shows its calories and macros, and a step-by-step subscribe flow leads to a weekly dashboard.' },
         { title: 'A site that moves', text: 'A rotating meal wheel, scroll-driven sections and a full subscribe journey, animated with GSAP.' },
+      ],
+    },
+    {
+      id: 'rayeq',
+      title: 'Rayeq',
+      category: 'Brand Identity · Website',
+      year: '2026',
+      tagline: 'A coffee website that takes its time.',
+      overview:
+        'Rayeq is a specialty coffee shop in Cairo, and its website treats time as the interface. Instead of a product grid, visitors spend a whole day with the brand’s character: scrolling turns the clock hand, and every hour brings its own drink, word and mood. The menu is a dark stage where the cups turn, and the order appears on its own in a small dock the moment you add a drink. Concept project; the café and product scenes are AI-generated.',
+      facts: [
+        { label: 'Role', value: 'Brand & Web Designer' },
+        { label: 'Scope', value: 'Identity · Arabic lettering · Packaging · Website' },
+        { label: 'Platform', value: 'Responsive web — desktop & mobile' },
+        { label: 'Tools', value: 'Figma · HTML/CSS · JavaScript' },
+      ],
+      stats: ['14 desktop + 6 mobile screens', 'Scroll-driven day', 'Cairo'],
+      highlights: [
+        { title: 'Time is the interface', text: 'Scrolling turns the clock hand, and the day moves from morning to night — each hour with its own drink, word and mood.' },
+        { title: 'Arabic brush lettering', text: 'A hand-lettered Ruqaa wordmark in petrol ink, with an apricot minute hand as the one accent.' },
+        { title: 'The menu as a stage', text: 'A dark stage where the cups turn, so choosing a drink feels like a moment rather than a list.' },
+        { title: 'An order that builds itself', text: 'Add a drink and a small dock appears at the bottom of the screen — no cart page, no detour.' },
       ],
     },
     {

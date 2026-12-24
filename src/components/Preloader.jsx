@@ -1,87 +1,142 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useContent } from '../data/content'
 import { prefersReducedMotion } from '../lib/scroll'
+import { splash } from '../lib/splash'
 
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#/*+<>'
+const SplashOrbit = lazy(() => import('../three/SplashOrbit'))
 
-// Name-first loading screen: the name rises, an accent line under it fills with the count,
-// the role decodes into place, then the screen splits like two doors to reveal the site.
+// Loading screen as a fighting-game player select. The character slides in
+// over a slash of colour and speed lines, the name slams in, the bar fills as
+// the page loads, and the tools burst out from behind the character and circle
+// him. At 100 the screen asks to PRESS START, flashes, and breaks into slanted panels that fly apart to
+// open the site, where the same character is waiting.
+const COPY = {
+  en: {
+    loading: 'Loading portfolio',
+    start: 'Press start',
+  },
+  ar: {
+    loading: 'جاري تحميل البورتفوليو',
+    start: 'اضغط ابدأ',
+  },
+}
+
 export default function Preloader({ onReveal, onComplete }) {
-  const { profile, ui } = useContent()
+  const { profile, ui, lang } = useContent()
   const root = useRef(null)
   const count = useRef(null)
-  const role = useRef(null)
+  const t = COPY[lang] ?? COPY.en
 
   useGSAP(
     () => {
+      const el = root.current
       const counter = { v: 0 }
-      const decode = { p: 0 }
-      const text = profile.role.toUpperCase()
-      const tl = gsap.timeline({ onComplete })
-      const duration = prefersReducedMotion ? 0.4 : 1.4
-
-      const renderRole = () => {
-        const shown = Math.floor(decode.p * text.length)
-        let out = text.slice(0, shown)
-        for (let i = shown; i < text.length; i++) out += text[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0]
-        if (role.current) role.current.textContent = out
+      const paint = (v) => {
+        if (count.current) count.current.textContent = `${String(Math.round(v)).padStart(3, '0')}%`
       }
 
-      tl.from('.pl-char', { yPercent: 115, duration: 0.75, stagger: 0.03, ease: 'expo.out' }, 0)
-        .to(
-          counter,
-          {
-            v: 100,
-            duration,
-            ease: 'power2.inOut',
-            onUpdate: () => {
-              if (count.current) count.current.textContent = String(Math.round(counter.v)).padStart(3, '0')
-            },
-          },
-          0,
+      if (prefersReducedMotion) {
+        gsap
+          .timeline({ onComplete })
+          .to(counter, { v: 100, duration: 0.4, onUpdate: () => paint(counter.v) })
+          .call(onReveal)
+          .to(el, { autoAlpha: 0, duration: 0.4 })
+        return
+      }
+
+      const dir = document.documentElement.dir === 'rtl' ? -1 : 1
+      const tl = gsap.timeline()
+      tl.fromTo('.pl-lines', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
+        .fromTo('.pl-slash', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.out' }, 0.05)
+        .fromTo(
+          '.pl-char',
+          { xPercent: 30 * dir, autoAlpha: 0, filter: 'blur(14px) brightness(2)' },
+          { xPercent: 0, autoAlpha: 1, filter: 'blur(0px) brightness(1)', duration: 1, ease: 'expo.out' },
+          0.2,
         )
-        .to('.pl-line-fill', { scaleX: 1, duration, ease: 'power2.inOut' }, 0)
-        .fromTo('.pl-role', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.35)
-        .to(decode, { p: 1, duration: prefersReducedMotion ? 0.01 : 0.9, ease: 'none', onUpdate: renderRole }, 0.35)
-        .to('.pl-head', { scale: 0.96, opacity: 0, duration: 0.4, ease: 'power3.in' }, '>0.1')
-        .to('.pl-meta', { opacity: 0, duration: 0.3 }, '<')
-        // The two halves part like doors.
-        .call(onReveal)
-        .to('.pl-door-top', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '<0.1')
-        .to('.pl-door-bottom', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, '<')
+        // The name slams in, one word after the other, and the screen shakes.
+        .fromTo(splash, { appear: 0, out: 0 }, { appear: 1, duration: 1.6, ease: 'none' }, 0.45)
+        .fromTo(
+          '.pl-name > span',
+          { scale: 2.6, autoAlpha: 0 },
+          { scale: 1, autoAlpha: 1, duration: 0.42, ease: 'power4.in', stagger: 0.16 },
+          0.45,
+        )
+        .fromTo('.pl-game-shake', { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 5, ease: 'none' }, 0.87)
+      tl.to(counter, { v: 100, duration: 2.3, ease: 'power1.inOut', onUpdate: () => paint(counter.v) }, 0.1)
+        .fromTo('.pl-xp-fill', { scaleX: 0 }, { scaleX: 1, duration: 2.3, ease: 'power1.inOut' }, 0.1)
+        // PRESS START blinks, then a flash and the screen breaks open.
+        .set('.pl-load', { autoAlpha: 0 }, 2.45)
+        .fromTo(
+          '.pl-start',
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.01, yoyo: true, repeat: 3, repeatDelay: 0.14 },
+          2.45,
+        )
+        .set('.pl-start', { autoAlpha: 0 }, 3.05)
+        .fromTo('.pl-flash', { opacity: 0 }, { opacity: 1, duration: 0.06, yoyo: true, repeat: 1 }, 3.05)
+        .add(() => onReveal(), 3.15)
+        // The screen breaks into slanted panels that fly apart.
+        .to(splash, { out: 1, duration: 0.6, ease: 'power3.in' }, 3.15)
+        .to('.pl-game-shake', { scale: 1.15, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, 3.15)
+        .to(
+          '.pl-shard',
+          { yPercent: (i) => (i % 2 ? 120 : -120), duration: 0.8, ease: 'power3.in', stagger: 0.05 },
+          3.2,
+        )
+        .add(() => onComplete(), 4.1)
+
+      // While it waits: the lines rush past and the character breathes.
+      gsap.to('.pl-lines', { backgroundPositionX: `${-600 * dir}px`, duration: 1.4, ease: 'none', repeat: -1 })
+      gsap.to('.pl-char-float', { y: -8, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
     },
     { scope: root },
   )
 
-  const name = `${profile.firstName} ${profile.lastName}`
-
   return (
-    <div ref={root} className="preloader" role="status" aria-label={ui.loading}>
-      <span className="pl-door pl-door-top" aria-hidden="true" />
-      <span className="pl-door pl-door-bottom" aria-hidden="true" />
-      <div className="pl-head" aria-hidden="true">
-        <div className="pl-name">
-          {name.split('').map((c, i) => (
-            <span key={i} className="pl-char-mask">
-              <span className="pl-char">{c === ' ' ? ' ' : c}</span>
-            </span>
-          ))}
+    <div ref={root} className="preloader pl-game" role="status" aria-label={ui.loading}>
+      {/* The backdrop is cut into four slanted panels that fly apart at the end. */}
+      <div className="pl-shards" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="pl-shard" style={{ '--i': i }} />
+        ))}
+      </div>
+      <div className="pl-game-shake" aria-hidden="true">
+        <div className="pl-lines" />
+        <div className="pl-slash" />
+        <Suspense fallback={null}>
+          <SplashOrbit layer="back" />
+        </Suspense>
+        {(profile.playerPhoto ?? profile.heroPhoto) && (
+          <div className="pl-char-float">
+            <img className="pl-char" src={profile.playerPhoto ?? profile.heroPhoto} alt="" decoding="async" />
+          </div>
+        )}
+
+        <Suspense fallback={null}>
+          <SplashOrbit layer="front" />
+        </Suspense>
+        <div className="pl-panel">
+          <p className="pl-name">
+            <span>{profile.firstName}</span>
+            <span>{profile.lastName}</span>
+          </p>
         </div>
-        <span className="pl-line">
-          <span className="pl-line-fill" />
-        </span>
-        <span ref={role} className="pl-role mono">
-          {profile.role.toUpperCase()}
-        </span>
+
+        <div className="pl-xp">
+          <span className="pl-xp-fill" />
+        </div>
+        <p className="pl-load mono">
+          <span>{t.loading}</span>
+          <span ref={count} className="pl-count">
+            000%
+          </span>
+        </p>
+        <p className="pl-start">{t.start}</p>
       </div>
-      <div className="pl-meta">
-        <span>{ui.hero.portfolio} ©{new Date().getFullYear()}</span>
-        <span ref={count} className="pl-count">
-          000
-        </span>
-      </div>
+      <div className="pl-flash" aria-hidden="true" />
     </div>
   )
 }

@@ -3,12 +3,15 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { scrollState, prefersReducedMotion } from '../lib/scroll'
+import { getTheme } from '../lib/theme'
 import Portrait from './Portrait'
 import ToolIcons from './ToolIcons'
 
 const particleVertex = /* glsl */ `
   attribute float aSize;
-  attribute vec3 aColor;
+  attribute float aAccent;
+  uniform vec3 uInk;
+  uniform vec3 uAccent;
   uniform float uTime;
   uniform float uPixelRatio;
   varying vec3 vColor;
@@ -19,7 +22,7 @@ const particleVertex = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = aSize * uPixelRatio * (28.0 / -mv.z);
-    vColor = aColor;
+    vColor = mix(uInk, uAccent, aAccent);
     vAlpha = smoothstep(22.0, 4.0, -mv.z);
   }
 `
@@ -29,18 +32,18 @@ const particleFragment = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vColor, a * vAlpha * 0.4);
+    gl_FragColor = vec4(vColor, a * vAlpha * 0.35);
   }
 `
 
+const INK = { light: '#2a2724', dark: '#d9d1c4' }
+
 function Particles({ count }) {
   const points = useRef()
-  const { positions, sizes, colors } = useMemo(() => {
+  const { positions, sizes, accents } = useMemo(() => {
     const positions = new Float32Array(count * 3)
     const sizes = new Float32Array(count)
-    const colors = new Float32Array(count * 3)
-    const white = new THREE.Color('#f1ede6')
-    const accent = new THREE.Color('#ff5a1f')
+    const accents = new Float32Array(count)
     for (let i = 0; i < count; i++) {
       const r = 4 + Math.random() * 10
       const theta = Math.random() * Math.PI * 2
@@ -49,20 +52,28 @@ function Particles({ count }) {
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 1.4
       positions[i * 3 + 2] = r * Math.cos(phi) - 4
       sizes[i] = 0.5 + Math.random() * 1.6
-      const c = Math.random() < 0.14 ? accent : white
-      colors.set([c.r, c.g, c.b], i * 3)
+      accents[i] = Math.random() < 0.14 ? 1 : 0
     }
-    return { positions, sizes, colors }
+    return { positions, sizes, accents }
   }, [count])
 
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } }),
+    () => ({
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      // Dust follows the page theme: dark ink on paper, warm paper on ink.
+      uInk: { value: new THREE.Color(INK[getTheme()]) },
+      uAccent: { value: new THREE.Color('#ff5a1f') },
+    }),
     [],
   )
+  const inkTarget = useMemo(() => new THREE.Color(), [])
 
   useFrame((state, dt) => {
     if (!points.current) return
-    points.current.material.uniforms.uTime.value = state.clock.elapsedTime
+    const u = points.current.material.uniforms
+    u.uTime.value = state.clock.elapsedTime
+    u.uInk.value.lerp(inkTarget.set(INK[getTheme()]), 1 - Math.exp(-dt * 6))
     if (!prefersReducedMotion) points.current.rotation.y += dt * 0.025
     points.current.rotation.x = scrollState.progress * 0.9
     points.current.position.x = THREE.MathUtils.damp(points.current.position.x, state.pointer.x * 0.4, 2, dt)
@@ -73,7 +84,7 @@ function Particles({ count }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-aSize" args={[sizes, 1]} />
-        <bufferAttribute attach="attributes-aColor" args={[colors, 3]} />
+        <bufferAttribute attach="attributes-aAccent" args={[accents, 1]} />
       </bufferGeometry>
       <shaderMaterial
         vertexShader={particleVertex}
@@ -81,7 +92,6 @@ function Particles({ count }) {
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
       />
     </points>
   )
@@ -97,10 +107,10 @@ function CameraRig() {
   return null
 }
 
-function Studio() {
+export function Studio() {
   return (
     <Environment resolution={256} frames={1}>
-      <color attach="background" args={['#0c0c0c']} />
+      <color attach="background" args={['#d9d3c9']} />
       <Lightformer form="rect" intensity={1.6} position={[0, 0, -12]} scale={[30, 14, 1]} color="#2a2724" />
       <Lightformer form="rect" intensity={3} position={[0, 9, 0]} rotation-x={Math.PI / 2} scale={[20, 6, 1]} />
       <Lightformer form="rect" intensity={1.4} position={[-9, 0, 3]} rotation-y={Math.PI / 2} scale={[14, 1.2, 1]} />

@@ -80,7 +80,7 @@ export default function Contact() {
   const year = new Date().getFullYear()
 
   return (
-    <section ref={root} id="contact" className="contact section">
+    <section ref={root} id="contact" className="contact section theme-ink">
       <div className="container">
         <SectionLabel index="05">{t.label}</SectionLabel>
         <h2 className="contact-title">

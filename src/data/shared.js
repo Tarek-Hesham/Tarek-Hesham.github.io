@@ -20,10 +20,14 @@ export const shared = {
   cv: '/Tarek_Hesham_Product_Designer_CV.pdf',
   timezone: 'Africa/Cairo',
   available: true,
-  // Photo used for the 3D particle portrait in the hero.
-  heroPortrait: '/portrait.jpg',
+  // Cut-out portrait standing behind the name in the hero.
+  heroPhoto: '/character-desk.webp',
+  // The character alone, for the player-select loading screen.
+  playerPhoto: '/character-hero.webp',
+  // Photo for the 3D particle portrait (null keeps the hero photo-only).
+  heroPortrait: null,
   // Photo in the About section frame (shown as initials when null).
-  portrait: '/portrait.jpg',
+  portrait: '/about-character.webp',
   socials: [
     { key: 'behance', href: 'https://www.behance.net/heshamtareedf5' },
     { key: 'linkedin', href: 'https://www.linkedin.com/in/tarek-hesham-2581971a7' },
@@ -31,8 +35,12 @@ export const shared = {
     { key: 'email', href: 'mailto:heshamtarek132@gmail.com' },
   ],
   featured: {
+    // Slides, reel and preview from the project's Behance presentation and film.
+    veyrora: featured('veyrora', { color: '#c9f08c', link: null }),
     // Reel and preview cut from the project's own motion clips.
     kalo: featured('kalo', { color: '#5cc98b', link: null }),
+    // Reel is the project's intro film; the gallery clips come from its Behance GIFs.
+    rayeq: featured('rayeq', { color: '#e8a06a', link: null }),
     bubblz: featured('bubblz', {
       color: '#9b7bff',
       link: 'https://www.behance.net/gallery/239845319/Bubbles-Laundry-Delivery',
