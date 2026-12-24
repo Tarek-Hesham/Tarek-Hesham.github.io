@@ -2514,7 +2514,6 @@ html[lang='en'] .about-badge-name {
 /* Not a stacking context: the name has to blend with the stage behind it. */
 .hero-inner {
   z-index: auto;
-  width: 100%;
   pointer-events: none;
 }
 .hero-inner > *,
@@ -2551,7 +2550,7 @@ html[lang='en'] .about-badge-name {
   justify-content: center;
   align-items: baseline;
   /* Wide enough for the head to stand between the two words. */
-  gap: max(0.22em, 19vw);
+  gap: max(0.22em, 21vw);
   margin-top: clamp(10px, 4vh, 48px);
   user-select: none;
   text-align: center;
@@ -2658,7 +2657,10 @@ html[data-theme='dark'] .hero-photo {
 
 @media (max-width: 900px) {
   .hero-photo-wrap {
-    --photo-h: min(56svh, 86vw);
+    --photo-h: min(60svh, 110vw);
+    /* Wider than the screen: the head stays left of centre so the laptop,
+       where the tools come from, stays in view. */
+    margin-left: calc(var(--photo-w) * -0.45);
   }
 }
 .about-statement {
@@ -3329,6 +3331,13 @@ html[lang='ar'] .nav-links {
   pointer-events: none;
   transform: scale(var(--lamp-scale));
   transform-origin: 50% 0;
+  transition:
+    translate 0.7s var(--ease-out),
+    opacity 0.5s;
+}
+.theme-lamp.is-away {
+  translate: 0 -110%;
+  opacity: 0;
 }
 .lamp-rig {
   transform-origin: 50% 0;

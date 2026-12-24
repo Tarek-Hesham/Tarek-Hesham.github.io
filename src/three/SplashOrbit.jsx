@@ -37,7 +37,7 @@ function Ring({ layer }) {
     const cx = (box.current.x - 0.5) * W
     const cy = (0.5 - box.current.y) * H
     const narrow = size.width < 760
-    const rx = box.current.w * W * (narrow ? 0.62 : 0.72)
+    const rx = Math.min(box.current.w * W * (narrow ? 0.5 : 0.72), W * 0.42)
     const ry = rx * 0.22
     const iconPx = narrow ? 52 : THREE.MathUtils.clamp(size.width * 0.06, 70, 110)
     const n = TOOLS.length

@@ -24,6 +24,22 @@ export default function ThemeLamp({ ready = true }) {
     bead.current?.setAttribute('transform', `translate(0 ${v})`)
   }
 
+  // The lamp belongs to the top of the page: once the reader scrolls on, it
+  // pulls up out of the way so it never hangs over the content.
+  const root = useRef(null)
+  useEffect(() => {
+    // Checked every frame: smooth scrolling does not always fire scroll events.
+    let away = null
+    const check = () => {
+      const next = window.scrollY > window.innerHeight * 0.55
+      if (next === away || !root.current) return
+      away = next
+      root.current.classList.toggle('is-away', next)
+    }
+    gsap.ticker.add(check)
+    return () => gsap.ticker.remove(check)
+  }, [])
+
   // Drop in from the ceiling once the loader opens.
   useEffect(() => {
     if (!ready || !rig.current) return
@@ -110,7 +126,7 @@ export default function ThemeLamp({ ready = true }) {
   }
 
   return (
-    <div className="theme-lamp" data-theme-state={theme}>
+    <div ref={root} className="theme-lamp" data-theme-state={theme}>
       <div ref={rig} className="lamp-rig" style={{ visibility: 'hidden' }}>
         <div className="lamp-flip">
           <span className="lamp-wire" aria-hidden="true" />
