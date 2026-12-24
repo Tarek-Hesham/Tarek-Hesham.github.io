@@ -9,8 +9,8 @@ import { SectionLabel } from './ui'
 gsap.registerPlugin(Draggable)
 
 const BADGE = {
-  en: { kicker: 'Designer ID', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'Drag me' },
-  ar: { kicker: 'هوية مصمم', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'اسحبني' },
+  en: { kicker: 'Designer ID', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'Drag me', tap: 'Tap me' },
+  ar: { kicker: 'هوية مصمم', tools: ['Figma', 'Blender', 'Claude', 'Framer'], hint: 'اسحبني', tap: 'اضغط عليا' },
 }
 
 export default function About() {
@@ -57,17 +57,28 @@ export default function About() {
             scrollTrigger: { trigger: hang, start: 'top 85%' },
           },
         )
-        const [drag] = Draggable.create(hang, {
-          type: 'rotation',
-          bounds: { minRotation: -45, maxRotation: 45 },
-          trigger: card,
-          onPress: () => card.classList.add('is-held'),
-          onRelease() {
-            card.classList.remove('is-held')
-            gsap.to(hang, { rotation: 0, duration: 2.2, ease: 'elastic.out(1.1, 0.22)' })
-          },
-        })
-        if (!isTouch) {
+        if (isTouch) {
+          // On touch screens a drag would steal the page's scroll, so a tap
+          // swings the card instead, the other way each time.
+          let side = 1
+          const swing = () => {
+            side = -side
+            gsap.fromTo(hang, { rotation: 22 * side }, { rotation: 0, duration: 2.2, ease: 'elastic.out(1.1, 0.22)' })
+          }
+          card.addEventListener('click', swing)
+          cleanups.push(() => card.removeEventListener('click', swing))
+        } else {
+          const [drag] = Draggable.create(hang, {
+            type: 'rotation',
+            bounds: { minRotation: -45, maxRotation: 45 },
+            trigger: card,
+            onPress: () => card.classList.add('is-held'),
+            onRelease() {
+              card.classList.remove('is-held')
+              gsap.to(hang, { rotation: 0, duration: 2.2, ease: 'elastic.out(1.1, 0.22)' })
+            },
+          })
+          cleanups.push(() => drag.kill())
           const tiltX = gsap.quickTo(card, 'rotationX', { duration: 0.8, ease: 'power3.out' })
           const tiltY = gsap.quickTo(card, 'rotationY', { duration: 0.8, ease: 'power3.out' })
           const onMove = (e) => {
@@ -90,7 +101,6 @@ export default function About() {
             card.removeEventListener('pointerleave', onLeave)
           })
         }
-        cleanups.push(() => drag.kill())
       }
 
       // Count-up stats.
@@ -164,7 +174,7 @@ export default function About() {
               </figure>
             </div>
             <span className="mono about-badge-hint" aria-hidden="true">
-              ↔ {badge.hint}
+              {isTouch ? `↻ ${badge.tap}` : `↔ ${badge.hint}`}
             </span>
           </div>
 
